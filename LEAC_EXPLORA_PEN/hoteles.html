@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoteles - LEAC Explora los Tesoros del Perú</title>
+    <link rel="stylesheet" href="Styles/hoteles.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigación -->
+    <nav class="bg-white shadow-lg fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="font-display text-2xl font-bold text-primary">LEAC</h1>
+                    <span class="ml-2 text-sm text-gray-600">Explora Perú</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-gray-700 hover:text-primary transition-colors">Inicio</a>
+                    <a href="destinos.html" class="text-gray-700 hover:text-primary transition-colors">Destinos</a>
+                    <a href="hoteles.html" class="text-primary font-semibold">Hoteles</a>
+                    <a href="perfil.html" class="text-gray-700 hover:text-primary transition-colors">Mi Perfil</a>
+                    <a href="contacto.html" class="text-gray-700 hover:text-primary transition-colors">Contáctanos</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="loginBtn" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-opacity-90 transition-colors">
+                        Iniciar Sesión
+                    </button>
+                    <div id="userProfile" class="hidden flex items-center space-x-2">
+                        <img id="userAvatar" src="" alt="Avatar" class="w-8 h-8 rounded-full">
+                        <span id="userName" class="text-sm font-medium"></span>
+                        <span id="userLevel" class="px-2 py-1 text-xs rounded-full bg-secondary text-white"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Banner principal -->
+    <section class="pt-24 pb-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="font-display text-5xl md:text-6xl font-bold text-primary mb-4">
+                    Hoteles Exclusivos
+                </h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Descubre los mejores alojamientos en cada destino, desde hoteles de lujo hasta lodges ecológicos
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección del mapa -->
+    <section class="py-8 bg-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="font-display text-2xl font-bold text-primary mb-4">Ubicación de Hoteles</h2>
+                <div id="map"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filtrar secciones -->
+    <section class="py-8 bg-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="font-display text-xl font-bold text-primary mb-4">Filtros de Búsqueda</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Categoría</label>
+                        <select id="categoryFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="all">Todas las categorías</option>
+                            <option value="5">5 Estrellas</option>
+                            <option value="4">4 Estrellas</option>
+                            <option value="3">3 Estrellas</option>
+                            <option value="lodge">Lodge Ecológico</option>
+                            <option value="boutique">Boutique</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Precio por noche</label>
+                        <select id="priceFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="all">Todos los precios</option>
+                            <option value="0-50">$0 - $50</option>
+                            <option value="50-100">$50 - $100</option>
+                            <option value="100-200">$100 - $200</option>
+                            <option value="200+">$200+</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Servicios</label>
+                        <select id="amenitiesFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="all">Todos los servicios</option>
+                            <option value="wifi">WiFi Gratis</option>
+                            <option value="pool">Piscina</option>
+                            <option value="spa">Spa</option>
+                            <option value="restaurant">Restaurante</option>
+                            <option value="gym">Gimnasio</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Valoración</label>
+                        <select id="ratingFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="all">Todas las valoraciones</option>
+                            <option value="5">5 Estrellas</option>
+                            <option value="4">4+ Estrellas</option>
+                            <option value="3">3+ Estrellas</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mt-6 flex justify-center">
+                    <button id="applyFilters" class="bg-primary text-white px-8 py-2 rounded-lg hover:bg-opacity-90 transition-colors">
+                        Aplicar Filtros
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cuadrícula de hoteles -->
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="hotelsGrid">
+
+            <!-- Hotel Machu Picchu -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="5" data-price="189" data-rating="4.8">
+                <div class="relative">
+                    <img src="img/Hotel_Machu_Picchuu.jpg" alt="Hotel Machu Picchu" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm font-semibold">5★ Lujo</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★★</span>
+                            <span class="ml-2 text-white text-sm">4.8 (1,245)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Hotel Machu Picchu Sanctuary</h3>
+                    <p class="text-gray-600 mb-4">El único hotel ubicado en la montaña de Machu Picchu, con vistas espectaculares a la ciudadela.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Machu Picchu, Cusco</span>
+                            <span class="mr-4">🏨 5 Estrellas</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">WiFi Gratis</span>
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Spa</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                            <span class="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded-full">Vista Montaña</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$189</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$249</div>
+                            <div class="text-sm text-green-600 font-semibold">24% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Casa Andina Premium -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="5" data-price="179" data-rating="4.7">
+                <div class="relative">
+                    <img src="img/Hotel_Cusco.jpg" alt="Casa Andina Premium" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm font-semibold">5★ Lujo</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★★</span>
+                            <span class="ml-2 text-white text-sm">4.7 (1,220)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Casa Andina Premium Cusco</h3>
+                    <p class="text-gray-600 mb-4">Hotel boutique en el corazón de Cusco con servicios exclusivos y ambiente colonial.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Cusco Centro</span>
+                            <span class="mr-4">🏨 5 Estrellas</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">WiFi Gratis</span>
+                            <span class="px-2 py-1 bg-cyan-100 text-cyan-800 text-xs rounded-full">Piscina</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                            <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">Gimnasio</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$179</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$239</div>
+                            <div class="text-sm text-green-600 font-semibold">24% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tierra Viva -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="4" data-price="159" data-rating="4.9">
+                <div class="relative">
+                    <img src="img/Hotel_Tierra_Viva.jpg" alt="Tierra Viva" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">4★ Excelente</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★☆</span>
+                            <span class="ml-2 text-white text-sm">4.9 (1,560)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Tierra Viva Valle Sagrado</h3>
+                    <p class="text-gray-600 mb-4">Hotel ecológico en el Valle Sagrado con vistas panorámicas y experiencias únicas.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Valle Sagrado, Cusco</span>
+                            <span class="mr-4">🏨 4 Estrellas</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">WiFi Gratis</span>
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Spa</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                            <span class="px-2 py-1 bg-green-200 text-green-900 text-xs rounded-full">Ecológico</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$159</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$199</div>
+                            <div class="text-sm text-green-600 font-semibold">20% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sonesta Hotel -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="4" data-price="99" data-rating="4.5">
+                <div class="relative">
+                    <img src="img/Hotel_Lima.jpg" alt="Sonesta Hotel" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-semibold">4★ Recomendado</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★☆</span>
+                            <span class="ml-2 text-white text-sm">4.5 (2,180)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Sonesta Hotel Lima</h3>
+                    <p class="text-gray-600 mb-4">Hotel moderno en Miraflores con excelente ubicación y servicios completos para tu estadía.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Miraflores, Lima</span>
+                            <span class="mr-4">🏨 4 Estrellas</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">WiFi Gratis</span>
+                            <span class="px-2 py-1 bg-cyan-100 text-cyan-800 text-xs rounded-full">Piscina</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                            <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">Gimnasio</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$99</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$139</div>
+                            <div class="text-sm text-green-600 font-semibold">29% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jose Antonio -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="4" data-price="79" data-rating="4.3">
+                <div class="relative">
+                    <img src="img/Hotel_Jose_A_Cusco.jpg" alt="Jose Antonio" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-semibold">4★ Recomendado</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★☆</span>
+                            <span class="ml-2 text-white text-sm">4.3 (1,450)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Jose Antonio Cusco</h3>
+                    <p class="text-gray-600 mb-4">Hotel cómodo y accesible en el centro de Cusco, ideal para viajeros con presupuesto moderado.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Cusco Centro</span>
+                            <span class="mr-4">🏨 4 Estrellas</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">WiFi Gratis</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                            <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded-full">Desayuno Incluido</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$79</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$99</div>
+                            <div class="text-sm text-green-600 font-semibold">20% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amazon Lodge -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="lodge" data-price="149" data-rating="4.7">
+                <div class="relative">
+                    <img src="img/Hotel_Amazonas.jpg" alt="Amazon Lodge" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-green-600 text-white px-3 py-1 rounded-full text-sm font-semibold">Lodge Ecológico</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★☆</span>
+                            <span class="ml-2 text-white text-sm">4.7 (420)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Amazon EcoLodge Iquitos</h3>
+                    <p class="text-gray-600 mb-4">Experiencia única en la selva amazónica con comodidad sostenible y aventura incluida.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Iquitos, Amazonas</span>
+                            <span class="mr-4">🏨 Lodge Ecológico</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Ecológico</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">Tours Incluidos</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$149</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$189</div>
+                            <div class="text-sm text-green-600 font-semibold">21% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hotel Arequipa -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="4" data-price="119" data-rating="4.4">
+                <div class="relative">
+                    <img src="img/Hotel_Colonial_A.jpg" alt="Hotel Arequipa" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-secondary text-white px-3 py-1 rounded-full text-sm font-semibold">4★ Colonial</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★☆</span>
+                            <span class="ml-2 text-white text-sm">4.4 (780)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Casa Colonial Arequipa</h3>
+                    <p class="text-gray-600 mb-4">Hotel boutique colonial con patio interior y vistas al volcán Misti.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Arequipa Centro</span>
+                            <span class="mr-4">🏨 4 Estrellas</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">WiFi Gratis</span>
+                            <span class="px-2 py-1 bg-cyan-100 text-cyan-800 text-xs rounded-full">Piscina</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                            <span class="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded-full">Vista Volcán</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$119</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$149</div>
+                            <div class="text-sm text-green-600 font-semibold">20% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NUEVO: Hotel Paracas Luxury -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="5" data-price="219" data-rating="4.9">
+                <div class="relative">
+                    <img src="img/Hotel_Paracas.png" alt="Paracas Luxury" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm font-semibold">5★ Resort</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★★</span>
+                            <span class="ml-2 text-white text-sm">4.9 (980)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Paracas Luxury Resort</h3>
+                    <p class="text-gray-600 mb-4">Resort frente al mar con vista a la bahía, spa exclusivo y piscina infinita.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Paracas, Ica</span>
+                            <span class="mr-4">🏨 5 Estrellas</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">WiFi Gratis</span>
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Spa</span>
+                            <span class="px-2 py-1 bg-cyan-100 text-cyan-800 text-xs rounded-full">Piscina</span>
+                            <span class="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded-full">Vista Mar</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$219</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$279</div>
+                            <div class="text-sm text-green-600 font-semibold">21% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NUEVO: Hotel Nazca Lines -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="5" data-price="230" data-rating="4.9">
+                <div class="relative">
+                    <img src="img/Hotel_Nazca.jpg" alt="Nazca Lines" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm font-semibold">5★ Lujo</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★★</span>
+                            <span class="ml-2 text-white text-sm">4.9 (970)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Hotel Nazca Lines</h3>
+                    <p class="text-gray-600 mb-4">Ideal para visitar las líneas de Nazca. Cómodo, limpio y con desayuno buffet.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Nazca, Ica</span>
+                            <span class="mr-4">🏨 5 Estrellas</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">WiFi Gratis</span>
+                            <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded-full">Desayuno Incluido</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$230</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$290</div>
+                            <div class="text-sm text-green-600 font-semibold">22% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NUEVO: Huaraz Mountain Lodge -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="lodge" data-price="99" data-rating="4.6">
+                <div class="relative">
+                    <img src="img/Hotel_Huaraz.jpg" alt="Huaraz Lodge" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-green-600 text-white px-3 py-1 rounded-full text-sm font-semibold">Lodge Montaña</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★☆</span>
+                            <span class="ml-2 text-white text-sm">4.6 (520)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Huaraz Mountain Lodge</h3>
+                    <p class="text-gray-600 mb-4">Lodge de montaña ideal para excursionistas. Cálido, rústico y con cocina regional.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Huaraz, Ancash</span>
+                            <span class="mr-4">🏨 Lodge Montaña</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Calefacción</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">Excursiones</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$99</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$129</div>
+                            <div class="text-sm text-green-600 font-semibold">23% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NUEVO: Trujillo Boutique -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="boutique" data-price="139" data-rating="4.7">
+                <div class="relative">
+                    <img src="img/Hotel_Trujilo_.jpg" alt="Trujillo Boutique" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-pink-500 text-white px-3 py-1 rounded-full text-sm font-semibold">Boutique</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★☆</span>
+                            <span class="ml-2 text-white text-sm">4.7 (890)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Casa Boutique Trujillo</h3>
+                    <p class="text-gray-600 mb-4">Encantador hotel boutique en una casona colonial con arte local y ambiente íntimo.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Trujillo Centro</span>
+                            <span class="mr-4">🏨 Boutique</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">WiFi Gratis</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                            <span class="px-2 py-1 bg-pink-100 text-pink-800 text-xs rounded-full">Arte Local</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$139</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$179</div>
+                            <div class="text-sm text-green-600 font-semibold">22% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NUEVO: Puno Terraces -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover" data-category="4" data-price="109" data-rating="4.5">
+                <div class="relative">
+                    <img src="img/Hotel_Terra_Puno.jpg" alt="Puno Terraces" class="w-full h-64 object-cover">
+                    <div class="absolute top-4 right-4 bg-secondary text-white px-3 py-1 rounded-full text-sm font-semibold">4★ Lago</div>
+                    <div class="absolute bottom-4 left-4">
+                        <div class="flex items-center">
+                            <span class="star-rating text-white text-lg">★★★★☆</span>
+                            <span class="ml-2 text-white text-sm">4.5 (750)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-2xl font-bold text-primary mb-2">Hotel Terraces Puno</h3>
+                    <p class="text-gray-600 mb-4">Con vista al lago Titicaca, ideal para descansar y conocer la cultura altiplánica.</p>
+                    <div class="mb-4">
+                        <div class="flex items-center text-sm text-gray-500 mb-2">
+                            <span class="mr-4">📍 Puno, Lago Titicaca</span>
+                            <span class="mr-4">🏨 4 Estrellas</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">WiFi Gratis</span>
+                            <span class="px-2 py-1 bg-cyan-100 text-cyan-800 text-xs rounded-full">Vista Lago</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Restaurante</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-primary">$109</span>
+                            <span class="text-sm text-gray-500">/noche</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500 line-through">$139</div>
+                            <div class="text-sm text-green-600 font-semibold">22% OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-opacity-90 transition-colors">Reservar</button>
+                        <button class="flex-1 border border-primary text-primary py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+    <!-- Pie de la pagina -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="font-display text-2xl font-bold text-secondary mb-4">LEAC</h3>
+                    <p class="text-gray-300 mb-4">
+                        Explorando los tesoros del Perú con pasión y profesionalismo desde 2025.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-secondary">📘</a>
+                        <a href="#" class="text-gray-300 hover:text-secondary">📷</a>
+                        <a href="#" class="text-gray-300 hover:text-secondary">🐦</a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Destinos</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="destinos.html" class="hover:text-secondary transition-colors">Machu Picchu</a></li>
+                        <li><a href="destinos.html" class="hover:text-secondary transition-colors">Lima</a></li>
+                        <li><a href="destinos.html" class="hover:text-secondary transition-colors">Cusco</a></li>
+                        <li><a href="destinos.html" class="hover:text-secondary transition-colors">Arequipa</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Servicios</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-secondary transition-colors">Hoteles</a></li>
+                        <li><a href="perfil.html" class="hover:text-secondary transition-colors">Mi Perfil</a></li>
+                        <li><a href="perfil.html" class="hover:text-secondary transition-colors">Sistema de Puntos</a></li>
+                        <li><a href="contacto.html" class="hover:text-secondary transition-colors">Soporte</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Contacto</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li>📞 +51 992 186 669</li>
+                        <li>📧 info@leac-peru.com</li>
+                        <li>📍 Trullio, Perú</li>
+                        <li>🕒 24/7 Soporte</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300">
+                <p>&copy; 2025 LEAC Explora los Tesoros del Perú. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="Js/main.js"></script>
+    <script src="Js/hoteles.js"></script>
+</body>
+</html>

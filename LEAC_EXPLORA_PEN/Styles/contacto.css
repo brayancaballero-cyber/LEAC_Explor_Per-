@@ -1,0 +1,112 @@
+ body { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Playfair Display', serif; }
+        .text-primary { color: #C65D00; }
+        .text-secondary { color: #D4A574; }
+        .text-accent { color: #2D5A27; }
+        .bg-primary { background-color: #C65D00; }
+        .bg-secondary { background-color: #D4A574; }
+        .bg-accent { background-color: #2D5A27; }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .accordion-content.active { max-height: 200px; }
+
+   
+.creadores-section {
+    background: linear-gradient(to bottom, #fdfcfb, #f3f0ee);
+    padding: 80px 0;
+}
+
+.creadores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.creador-card {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    padding: 40px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.creador-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+}
+
+.creador-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #C65D00, #D4A574);
+}
+
+.creador-foto {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0 auto 20px;
+    border: 4px solid #D4A574;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.creador-nombre {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #2D5A27;
+    margin-bottom: 6px;
+}
+
+.creador-rol {
+    font-size: 14px;
+    color: #C65D00;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.creador-contacto {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.6;
+}
+
+.creador-contacto a {
+    color: #2D5A27;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.creador-contacto a:hover {
+    text-decoration: underline;
+}
+
+/* Iconos de género (opcional) */
+.creador-card.male::after {
+    content: "👔";
+    position: absolute;
+    bottom: 15px;
+    right: 20px;
+    font-size: 20px;
+    opacity: 0.15;
+}
+
+.creador-card.female::after {
+    content: "💼";
+    position: absolute;
+    bottom: 15px;
+    right: 20px;
+    font-size: 20px;
+    opacity: 0.15;
+}
